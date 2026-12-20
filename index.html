@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Simulation Framework for HBF in LLM System Architecture · Feng Liu</title>
+<meta name="description" content="An open simulation framework for High Bandwidth Flash (HBF) in LLM system architecture: four open-source simulators and analytical models, from flash planes to GPU clusters, checked against published results.">
+<meta name="author" content="Feng Liu">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Same palette and type as the technical portfolio (frank5569.github.io). One reading column with a sticky nav. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#14202b; --muted:#566573; --line:#d8dee4;
+  --accent:#1d6a86; --accent-soft:#e3eff4; --base:#8a98a5; --base-soft:#eef1f4; --warn:#a8641a;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#0f151b; --surface:#151d25; --ink:#e5eaef; --muted:#9aa8b5; --line:#26323d;
+  --accent:#62b4d0; --accent-soft:#16303b; --base:#6f7f8c; --base-soft:#1b252e; --warn:#e0a35c; color-scheme:dark }}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2rem);letter-spacing:-.01em}
+h3{font-size:1.15rem;margin:28px 0 10px}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+p{margin:10px 0}
+.muted{color:var(--muted)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;padding-block:10px;overflow-x:auto;scrollbar-width:none}
+nav.top .brand{font-family:var(--f-display);font-weight:700;white-space:nowrap;margin-right:auto;color:var(--ink);text-decoration:none}
+nav.top a.l{font-size:.9rem;color:var(--muted);text-decoration:none;white-space:nowrap}
+nav.top a.l:hover{color:var(--accent)}
+header.hero{background:var(--surface);border-bottom:1px solid var(--line)}
+header.hero .wrap{padding-block:clamp(36px,6vw,72px)}
+.hero h1{font-size:clamp(2rem,1.5rem + 2.6vw,3.3rem);font-weight:800;letter-spacing:-.02em;max-width:20ch;margin-top:10px}
+.hero .lead{max-width:66ch;color:var(--muted);font-size:1.08rem;margin-top:16px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.links a{display:inline-flex;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;font-size:.9rem;font-weight:600;text-decoration:none;background:var(--surface)}
+.links a:hover{border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:14px 12px 14px 0}.stat+.stat{padding-left:16px;border-left:1px solid var(--line)}
+.stat b{display:block;font-family:var(--f-display);font-size:clamp(1.5rem,1.2rem + 1.2vw,2.2rem);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:.85rem;color:var(--muted)}
+section{padding-block:clamp(40px,6vw,72px);border-bottom:1px solid var(--line)}
+.sec-head{margin-bottom:22px}.sec-head p{color:var(--muted);max-width:70ch}
+.num{font-family:var(--f-mono);color:var(--accent);margin-right:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0}
+.panel h4{font-family:var(--f-display);font-size:1rem;margin:0 0 6px}
+.panel p{color:var(--muted);margin:6px 0 0;font-size:.95rem}
+.kv{font-family:var(--f-display);font-size:1.6rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-weight:600;padding:9px 12px;border-bottom:2px solid var(--line);white-space:nowrap;background:var(--base-soft)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:.82rem;color:var(--muted);margin-top:8px}
+.badge{display:inline-block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.b-rep{background:var(--accent-soft);color:var(--accent)}
+.b-sim{background:var(--accent);color:var(--surface)}
+.b-rec{background:var(--base-soft);color:var(--muted);border:1px solid var(--line)}
+figure{margin:0}
+figure img{width:100%;display:block;background:#fff;border-radius:6px;border:1px solid var(--line)}
+figcaption{font-size:.82rem;color:var(--muted);margin-top:8px}
+/* diagram */
+.diagram svg{width:100%;height:auto;display:block}
+.diagram .box{fill:var(--surface);stroke:var(--accent);stroke-width:1.3}
+.diagram .box.core{fill:var(--accent-soft);stroke-width:2.2}
+.diagram .box.off{stroke:var(--base);stroke-dasharray:5 4}
+.diagram .t1{font:700 14px var(--f-display);fill:var(--ink)}
+.diagram .t2{font:12px var(--f-body);fill:var(--muted)}
+.diagram .ar{stroke:var(--muted);stroke-width:1.5;fill:none}
+/* bar chart */
+.bars{display:grid;gap:12px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr) 72px;gap:12px;align-items:center;font-size:.9rem}
+.bar .track{height:22px;background:var(--base-soft);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;border-radius:0 4px 4px 0;background:var(--accent)}
+.bar .fill.hbm{background:var(--base)}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.legend{display:flex;gap:18px;font-size:.82rem;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* calculators */
+.calc label{display:block;font-size:.88rem;font-weight:600;margin-top:14px}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc select{width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;margin-top:6px}
+.calc .val{font-family:var(--f-mono);color:var(--accent);float:right;font-weight:500}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.out div{background:var(--base-soft);border-radius:6px;padding:12px}
+.out b{display:block;font-family:var(--f-display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.out span{font-size:.8rem;color:var(--muted)}
+.btn{display:inline-flex;margin-top:16px;padding:9px 14px;border-radius:6px;background:var(--accent);color:var(--surface);font-weight:600;font-size:.92rem;text-decoration:none}.btn:hover{filter:brightness(1.08)}
+.verdict{margin-top:12px;font-size:.92rem;font-weight:600}
+.verdict.ok{color:var(--accent)}.verdict.no{color:var(--warn)}
+ul.tight{margin:8px 0;padding-left:20px}ul.tight li{margin:6px 0}
+footer{padding-block:36px;color:var(--muted);font-size:.85rem}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0;padding-left:0}.bar{grid-template-columns:120px minmax(0,1fr) 60px;font-size:.8rem}}
+#mt td,#mt th{white-space:nowrap;font-size:.85rem;padding:8px 7px}#mt td:last-child,#mt th:last-child{white-space:normal;min-width:150px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap">
+  <a class="brand" href="#top">HBF Simulation Framework</a>
+  <a class="l" href="#architecture">LLM system architecture</a>
+  <a class="l" href="#hbf">HBF</a>
+  <a class="l" href="#reliability">Reliability</a>
+  <a class="l" href="#models">LLM models</a>
+  <a class="l" href="#validation">Validation</a>
+  <a class="l" href="#paper">White paper</a>
+  <a class="l" href="https://frank5569.github.io/">Portfolio ↗</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="eyebrow">Open simulation framework · Demo</div>
+  <h1>High Bandwidth Flash in LLM System Architecture</h1>
+  <p class="lead">Four open-source simulators and a set of analytical models, joined into one system simulation. It runs from flash planes to GPU clusters and checks its results against published work. It answers the questions an architect faces before HBF hardware exists: how fast, how many GPUs, at what cost, and how reliable.</p>
+  <div class="links"><a href="#architecture">Explore the simulations ↓</a><a href="#paper">Request the white paper</a><a href="https://www.opencompute.org/documents/ocp-hbf-architecture-specification-v0-7-0-final-pdf/" target="_blank" rel="noopener">OCP HBF specification ↗</a><a href="https://frank5569.github.io/">Technical portfolio ↗</a></div>
+  <div class="stats">
+    <div class="stat"><b>4 + 1</b><span>open-source simulators plus analytical models</span></div>
+    <div class="stat"><b>12</b><span>published results compared</span></div>
+    <div class="stat"><b>3.7%</b><span>mean error against published training times</span></div>
+    <div class="stat"><b>9</b><span>LLM models, from 8B to 1T parameters</span></div>
+  </div>
+</div></header>
+
+<main>
+<!-- 1. ARCHITECTURE -->
+<section id="architecture"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Simulation 1</div><h2><span class="num">01</span>LLM system architecture</h2>
+  <p>No single simulator covers the question. A flash model does not know what a training step is, and a cluster model does not know what a flash page is. The framework joins tools at each level, with analytical models as the link.</p></div>
+
+  <div class="panel diagram">
+  <svg viewBox="0 0 900 330" role="img" aria-label="Diagram: Calculon at cluster level and ServeLoop at serving level feed the analytical models, which take device results from HBFSim and the SlugLab MQSim flash model.">
+    <defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+    <rect class="box" x="10" y="10" width="270" height="78" rx="6"/><text class="t1" x="145" y="38" text-anchor="middle">Cluster level · Calculon</text><text class="t2" x="145" y="58" text-anchor="middle">Training step time, memory per GPU</text><text class="t2" x="145" y="75" text-anchor="middle">Thousands of GPUs, ~1 s per case</text>
+    <rect class="box core" x="315" y="110" width="270" height="110" rx="6"/><text class="t1" x="450" y="142" text-anchor="middle">System level · Analytical models</text><text class="t2" x="450" y="164" text-anchor="middle">GPU count, wear, cost, energy, cooling</text><text class="t2" x="450" y="182" text-anchor="middle">The link between simulators</text><text class="t2" x="450" y="200" text-anchor="middle">Seconds per design sweep</text>
+    <rect class="box" x="620" y="10" width="270" height="78" rx="6"/><text class="t1" x="755" y="38" text-anchor="middle">Serving level · ServeLoop</text><text class="t2" x="755" y="58" text-anchor="middle">Request streams, batching, KV cache</text><text class="t2" x="755" y="75" text-anchor="middle">Closed loop with the device model</text>
+    <rect class="box" x="10" y="242" width="270" height="78" rx="6"/><text class="t1" x="145" y="270" text-anchor="middle">Device level · HBFSim</text><text class="t2" x="145" y="290" text-anchor="middle">HBM, HBF, host DRAM, SSD</text><text class="t2" x="145" y="307" text-anchor="middle">Timing, write amplification, wear, heat</text>
+    <rect class="box" x="620" y="242" width="270" height="78" rx="6"/><text class="t1" x="755" y="270" text-anchor="middle">Flash level · MQSim build</text><text class="t2" x="755" y="290" text-anchor="middle">Channels, dies, planes, queues</text><text class="t2" x="755" y="307" text-anchor="middle">Independent check on flash timing</text>
+    <path class="ar" d="M280 60 L340 108" marker-end="url(#m)"/><path class="ar" d="M560 108 L620 60" marker-end="url(#m)"/>
+    <path class="ar" d="M280 270 L340 222" marker-end="url(#m)"/><path class="ar" d="M620 270 L560 222" marker-end="url(#m)"/>
+    <path class="ar" d="M755 88 L755 238" marker-end="url(#m)" style="stroke-dasharray:4 4"/><text class="t2" x="765" y="168">runs on</text>
+  </svg>
+  <p class="note">A fifth tool, the SlugLab simulator, runs real models on an NVIDIA GPU with injected HBF delay; it is planned for a GPU workstation.</p>
+  </div>
+
+  <h3>Under load, capacity starts to count</h3>
+  <p class="muted" style="max-width:70ch">ServeLoop with HBFSim serving Qwen3-235B on one accelerator, with 128 requests of 4,096 tokens and 32 GiB per HBM stack. Eight HBM stacks hold the weights and only about 30 requests, so the rest wait. With the weights in HBF, all 128 fit.</p>
+  <div class="panel">
+    <div class="eyebrow" style="margin-bottom:10px">Decode speed, tokens per second, all requests</div>
+    <div class="bars" id="bars"></div>
+    <div class="legend"><span><i style="background:var(--base)"></i>HBM only</span><span><i style="background:var(--accent)"></i>HBM + HBF</span></div>
+    <p class="note">Steady decoding at the largest batch each system reached. Per request, the well-cooled HBF system gives 20 tokens/s against 85 for HBM only. "Fast flash" reads up to 1.43 TB/s per stack.</p>
+  </div>
+
+  <h3>From workload to requirements</h3>
+  <div class="grid3">
+    <div class="panel"><div class="kv">1.08 TB/s</div><h4>Read bandwidth per stack</h4><p>Needed for four HBM + four HBF stacks to match eight HBM stacks at heavy load.</p></div>
+    <div class="panel"><div class="kv">≤ 0.56 °C/W</div><h4>Cooling at 8 pJ/bit</h4><p>Or about 2.1 pJ/bit at the default 2 °C/W. Default cooling holds a stack to 0.28 TB/s.</p></div>
+    <div class="panel"><div class="kv">5 → 1 GPU</div><h4>Entry size for a 1T model</h4><p>HBF cuts the minimum for LoRA fine-tuning of Kimi K2 from five GPUs to one. Host DRAM does the same; cost decides.</p></div>
+  </div>
+</div></section>
+
+<!-- 2. HBF -->
+<section id="hbf"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Simulation 2</div><h2><span class="num">02</span>HBF: what sets its speed</h2>
+  <p>The flash array sets HBF speed first, and cooling second. A faster interface changes nothing at the default settings.</p></div>
+  <div class="grid2">
+    <figure><img src="figs/fig_sensitivity.png" alt="Bar chart: increase in time per output token when one HBF parameter changes, published range against this work. Read time and plane count matter; interface grade does not." loading="lazy"><figcaption>Llama 3.1 70B on two HBM and six HBF stacks: our results reproduce the published sensitivity within about 10%. At 4 µs, a stack's 256 planes deliver about 0.26 TB/s, one sixth of the interface rate.</figcaption></figure>
+    <div class="panel calc">
+      <h4>Cooling calculator</h4><p>Sustained read bandwidth per stack before HBF slows down, with 45 °C coolant and an 85 °C limit.</p>
+      <label for="pj">Read energy <span class="val" id="pjv"></span></label><input id="pj" type="range" min="1" max="10" step="0.5" value="8">
+      <label for="rt">Thermal resistance, stack to coolant <span class="val" id="rtv"></span></label><input id="rt" type="range" min="0.2" max="2.5" step="0.05" value="2">
+      <div class="out"><div><b id="bw"></b><span>TB/s sustained per stack</span></div><div><b id="hw"></b><span>W of read heat allowed</span></div></div>
+      <div class="verdict" id="vd"></div>
+      <p class="note">Calculated, not simulated. Defaults are HBFSim's: 8 pJ/bit and 2 °C/W. 2 W of static power per stack is set aside, as in HBFSim.</p>
+    </div>
+  </div>
+  <h3>Which training data can live in HBF?</h3>
+  <div class="grid2">
+    <figure><img src="figs/fig_endurance.png" alt="Dot chart: erase cycles needed for five years. Activations need 124,000 to 4.5 million; checkpoints every 30 minutes need 457." loading="lazy"><figcaption>Calculon step times and HBFSim write amplification, four 512 GiB stacks per GPU. Dashed: two reference ratings.</figcaption></figure>
+    <div class="panel"><h4>Read often, write rarely</h4>
+      <ul class="tight muted"><li>Frozen weights and checkpoints fit within flash endurance.</li><li>Training activations are rewritten for every microbatch and exceed 100,000 erase cycles, even with full recomputation.</li><li>Optimizer state and trained weights are borderline.</li><li>Full fine-tuning writes 14 bytes per parameter every step, which limits HBF life.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 3. RELIABILITY -->
+<section id="reliability"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Simulation 3</div><h2><span class="num">03</span>Reliability: the HBF stack and the LLM system</h2>
+  <p>Reliability is part of the architecture. The memory choice decides how long the flash lasts, how many GPUs can fail, and what is lost when one does.</p></div>
+  <div class="tbl"><table>
+    <tr><th>Concern</th><th><a href="https://www.opencompute.org/documents/ocp-hbf-architecture-specification-v0-7-0-final-pdf/" target="_blank" rel="noopener">HBF specification (OCP v0.7.0)</a></th><th>What the framework shows</th></tr>
+    <tr><td><b>Flash wear</b></td><td>Life of 10 years, or until the product's cycle limit</td><td>Frozen weights and checkpoints fit; activations need over 100,000 cycles</td></tr>
+    <tr><td><b>Heat</b></td><td>0 to 105 °C inside the stack; slows when hot</td><td>Default cooling holds reads to 0.28 TB/s per stack</td></tr>
+    <tr><td><b>Read errors</b></td><td>One uncorrectable error per 10<sup>16</sup> bits</td><td>At 1.08 TB/s, about one every 19 minutes per stack: HBF needs far stronger protection than an SSD</td></tr>
+    <tr><td><b>Stack failure</b></td><td>20 million hours between failures (0.04% a year)</td><td>Four stacks add about 1% to the interruptions of a GPU</td></tr>
+    <tr><td><b>Retention, read disturb</b></td><td>24 hours at 85 °C with power on; the host refreshes</td><td>Not modelled yet</td></tr>
+  </table></div>
+  <h3>Fewer GPUs, fewer interruptions</h3>
+  <div class="grid2">
+    <div class="panel calc">
+      <h4>Interruption calculator</h4><p>Full fine-tuning of a 1T model (Kimi K2). The GPU count comes from the framework; the failure rate from published Llama 3 training: 419 unexpected interruptions in 54 days on about 16,000 GPUs.</p>
+      <label for="cfg">Memory per GPU</label>
+      <select id="cfg"><option value="71">8 HBM · 71 GPUs</option><option value="14">8 HBM + 1 TiB host DRAM · 14 GPUs</option><option value="9">8 HBM + 2 TiB host DRAM · 9 GPUs</option><option value="15">6 HBM + 2 HBF · 15 GPUs</option><option value="19" selected>4 HBM + 4 HBF · 19 GPUs</option><option value="9">8 HBM + 4 HBF · 9 GPUs</option></select>
+      <div class="out"><div><b id="days"></b><span>days between interruptions</span></div><div><b id="gain"></b><span>longer than HBM only</span></div></div>
+      <p class="note">Same rate for every GPU. A smaller system also takes longer per job, so interruptions per job may not fall.</p>
+    </div>
+    <div class="panel"><h4>What this means for the architecture</h4>
+      <ul class="tight muted"><li><b>Fewer GPUs run longer without interruption</b>, with HBF or host DRAM alike.</li><li><b>HBF makes frequent checkpoints affordable</b>: one every 30 minutes uses about 460 erase cycles in five years. A second copy must stay outside the package.</li><li><b>Serving recovers easily</b>: weights reload from storage, and the KV cache can be rebuilt from the prompts.</li><li><b>Read errors are the main HBF risk</b>: a wrong weight changes the output silently.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 4. MODELS -->
+<section id="models"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Simulation 4</div><h2><span class="num">04</span>Different LLM models</h2>
+  <p>Nine public models: four dense models with published training times, and five recent open models for serving and fine-tuning, three of them mixture-of-experts (MoE).</p></div>
+  <div class="tbl"><table id="mt">
+    <tr><th>Model</th><th>Type</th><th class="n">Parameters (per token)</th><th class="n">Layers</th><th>Attention heads</th><th class="n">Experts (used)</th><th class="n">Weights at 8 bits</th><th class="n">KV per token</th><th>Studied for</th></tr>
+  </table></div>
+  <p class="note">Calculated from the published configurations; totals agree with the published parameter counts. KV cache at 16 bits.</p>
+  <div class="grid3" style="margin-top:20px">
+    <div class="panel"><div class="kv">97–99%</div><h4>of MoE parameters are experts</h4><p>In Qwen3-235B and Kimi K2: the natural content for HBF, because serving only reads them.</p></div>
+    <div class="panel"><div class="kv">9% → 92%</div><h4>Few experts per token, many per step</h4><p>Qwen3-235B uses 9% of its weights for one token, but a step serving 128 requests reads 92%.</p></div>
+    <div class="panel"><div class="kv">5×</div><h4>KV cache follows attention design</h4><p>Kimi K2 has 15 times the parameters of Llama 3.1 70B but about a fifth of the KV cache per token.</p></div>
+  </div>
+  <h3>Where a simple assumption fails</h3>
+  <div class="grid2">
+    <figure><img src="figs/fig_experts.png" alt="Line chart: distinct expert reads against batch size. At batch 16, no reuse gives 16, uniform routing 10.3 and the measured trace 3.6." loading="lazy"><figcaption>Distinct expert reads relative to batch 1, Qwen3-30B.</figcaption></figure>
+    <div class="panel"><h4>Real requests share experts</h4><p>A measured trace reads 3.6 times the experts of batch 1 at batch 16, not 10.3 as uniform routing predicts. Models that assume uniform routing overstate flash reads for small batches. For this reason the framework predicted steps 41% too long at 16 requests, but within 8% at 128.</p></div>
+  </div>
+</div></section>
+
+<!-- VALIDATION -->
+<section id="validation"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Trust</div><h2><span class="num">05</span>Reproduced published results</h2>
+  <p>A simulator earns trust by reproducing results it was not tuned for. A <b>repeat</b> runs the authors' own example; a <b>simulation</b> runs our tools on a published setup; a <b>recalculation</b> feeds the paper's inputs into our analytical models.</p></div>
+  <div class="tbl"><table id="vt"><tr><th>Published result</th><th>Published</th><th>This framework</th><th>Type</th></tr></table></div>
+  <div class="grid2" style="margin-top:20px">
+    <figure><img src="figs/fig_calculon.png" alt="Scatter plot: Calculon against published Megatron iteration times; all eight points lie close to the perfect-match line." loading="lazy"><figcaption>Calculon against published Megatron iteration times on NVIDIA Selene: 3.7% mean error, 8.9% worst.</figcaption></figure>
+    <div class="panel"><h4>Sources</h4><ul class="tight muted" style="font-size:.9rem">
+      <li>HBFSim (FlashLabAE), RACS 2026, arXiv:2610.23503</li><li>ServeLoop (FlashLabAE)</li><li>Calculon, SC 2023</li><li>HBFSim (SlugLab), arXiv:2609.09800</li><li>Llama 3 Herd of Models, arXiv:2407.21783</li><li><a href="https://www.opencompute.org/documents/ocp-hbf-architecture-specification-v0-7-0-final-pdf/" target="_blank" rel="noopener">OCP HBF Specification v0.7.0, August 2026 ↗</a></li></ul>
+      <p class="note">All HBF results are modeled estimates, not product specifications. No HBF hardware exists yet to calibrate against.</p></div>
+  </div>
+</div></section>
+<!-- WHITE PAPER AND STATUS -->
+<section id="paper"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">Document</div><h2><span class="num">06</span>White paper and project status</h2></div>
+  <div class="grid2">
+    <div class="panel"><h4>An Open Simulation Framework for High Bandwidth Flash in LLM System Architecture</h4>
+      <p>The white paper gives the methods, assumptions and full results behind this site: the subsystems, the nine LLM models, the reproduced results, the sample studies, reliability, and how to run the framework.</p>
+      <p>Because the framework is still evolving, in both computing platform and methods, the white paper is shared on request.</p>
+      <a class="btn" href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20white%20paper">Request the white paper by email</a>
+      <p class="note">Contact the author, Feng Liu: <a href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20white%20paper">fengliu123@gmail.com</a></p></div>
+    <div class="panel"><h4>Status, December 2026</h4>
+      <ul class="tight muted"><li><b>Done:</b> four simulators running together on a local system, 12 published results compared, serving runs of Qwen3-235B, reliability analysis.</li>
+      <li><b>Next:</b> runs on an NVIDIA GPU workstation, including the real-GPU HBF simulator; a sweep of cooling and energy per bit; recorded expert routes; multi-node network simulation.</li>
+      <li><b>Updates:</b> this site is updated as new results arrive.</li></ul></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Independent work by Feng Liu, December 2026, based on public information and open-source software. Not affiliated with or endorsed by the authors of the simulators. · <a href="https://frank5569.github.io/">Technical portfolio</a></div></footer>
+
+<script>
+const B=[['8 HBM',2544,1],['4 HBM + 4 HBF, fast flash, well cooled',2529,0],['6 HBM + 2 HBF, fast flash, well cooled',1577,0],['4 HBM + 4 HBF, fast flash, default cooling',648,0],['4 HBM + 4 HBF, default flash',586,0],['6 HBM + 2 HBF, default flash',304,0]];
+document.getElementById('bars').innerHTML=B.map(([n,v,h])=>`<div class="bar"><span>${n}</span><div class="track"><div class="fill${h?' hbm':''}" style="width:${v/2544*100}%"></div></div><span class="v">${v.toLocaleString()}</span></div>`).join('');
+const pj=document.getElementById('pj'),rt=document.getElementById('rt');
+function cool(){const e=+pj.value,r=+rt.value,w=Math.max(0,40/r-2),bw=w/(e*8e-12)/1e12;
+ document.getElementById('pjv').textContent=e+' pJ/bit';document.getElementById('rtv').textContent=r.toFixed(2)+' °C/W';
+ document.getElementById('bw').textContent=bw.toFixed(2);document.getElementById('hw').textContent=w.toFixed(0);
+ const v=document.getElementById('vd');if(bw>=1.08){v.className='verdict ok';v.textContent='Enough to match eight HBM stacks at heavy load (needs 1.08 TB/s).'}else{v.className='verdict no';v.textContent='Below the 1.08 TB/s needed to match eight HBM stacks.'}}
+pj.oninput=rt.oninput=cool;cool();
+const RATE=419/16384/54,cfg=document.getElementById('cfg');
+function intr(){const g=+cfg.value;document.getElementById('days').textContent=Math.round(1/(RATE*g));document.getElementById('gain').textContent=(71/g).toFixed(1)+'×'}
+cfg.onchange=intr;intr();
+const M=[['Megatron 22B','Dense','22B','48','64, full','—','22 GB','—','Training time'],['GPT-3 175B','Dense','175B','96','96, full','—','175 GB','—','Training time, flash wear'],['Turing 530B','Dense','530B','105','128, full','—','530 GB','—','Training time'],['Megatron 1T','Dense','1,008B','128','160, full','—','1,008 GB','—','Training time, flash wear'],['Llama 3.1 8B','Dense','8B','32','32, grouped (8)','—','8 GB','131 KB','Serving example'],['Llama 3.1 70B','Dense','71B','80','64, grouped (8)','—','71 GB','328 KB','HBF speed limits, lifetime'],['Qwen3-30B-A3B','MoE','31B (3B)','48','32, grouped (4)','128 (8)','31 GB','98 KB','Expert reuse, KV capacity'],['Qwen3-235B-A22B','MoE','235B (22B)','94','64, grouped (4)','128 (8)','235 GB','193 KB','Serving, lifetime'],['Kimi K2','MoE','1,026B (32B)','61','64, latent','384 (8)','1,026 GB','70 KB','GPU count, speed, cost, reliability']];
+document.getElementById('mt').insertAdjacentHTML('beforeend',M.map(r=>'<tr>'+r.map((c,i)=>`<td${[2,3,5,6,7].includes(i)?' class="n"':''}>${i?c:'<b>'+c+'</b>'}</td>`).join('')+'</tr>').join(''));
+const T={R:'<span class="badge b-rep">Repeat</span>',S:'<span class="badge b-sim">Simulation</span>',C:'<span class="badge b-rec">Recalculation</span>'};
+const V=[['HBFSim quick start, five placements','e.g. 2.821 GB/s streaming','Identical','R'],['ServeLoop example, output rate','935.4 tokens/s','935.5 tokens/s','R'],['ServeLoop example, time to first token','43.44 ms','43.39 ms','R'],['HBFSim wear-leveling recipe, write amplification','1.005 and 1.137','1.006 and 1.124','R'],['SlugLab flash timing, four cases, 50th and 99th percentile','e.g. 653,430 ns','Identical','R'],['Calculon against Megatron, eight training runs','1.1 to 94.4 s','3.7% mean error, 8.9% worst','S'],['HBFSim paper, Fig. 9: response to flash parameters','Range per parameter','Within 10% of the range edges','C'],['HBFSim paper, Fig. 4: 157 GiB per step from host DRAM and SSD','3.2 s and 26.0 s','3.1 s and 25.5 s','C'],['HBFSim paper, Table 2: KV cache read per step','30.1 to 70.9 GiB','Within 1%','C'],['HBFSim paper, Table 3: HBF lifetime, 8 of 24 entries','23.7 to 141.4 months','Within 0.1 month','C'],['HBFSim paper: Qwen3-235B weights read per step','197.9 GiB','192.8 GiB','C'],['SlugLab paper, Fig. 5: KV capacity in HBM','1.72M and 0.54M tokens','1.72M and 0.54M','C']];
+document.getElementById('vt').insertAdjacentHTML('beforeend',V.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${T[r[3]]}</td></tr>`).join(''));
+</script>
+</body>
+</html>
