@@ -276,10 +276,10 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
   <div class="sec-head"><div class="eyebrow">Document</div><h2><span class="num">06</span>White paper and project status</h2></div>
   <div class="grid2">
     <div class="panel"><h4>An Open Simulation Framework for High Bandwidth Flash in LLM System Architecture</h4>
-      <p>The white paper gives the methods, assumptions and full results behind this site: the subsystems, the nine LLM models, the reproduced results, the sample studies, reliability, and how to run the framework.</p>
-      <p>Because the framework is still evolving, in both computing platform and methods, the white paper is shared on request.</p>
-      <a class="btn" href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20white%20paper">Request the white paper by email</a>
-      <p class="note">Contact the author, Feng Liu: <a href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20white%20paper">fengliu123@gmail.com</a></p></div>
+      <p>The white paper gives the methods, assumptions and full results behind this site: the subsystems, the nine LLM models, the reproduced results, the sample studies, reliability, and a step-by-step guide to running the framework on a local system. A companion document, <i>Analytical Models of the HBF Simulation Framework</i>, gives the equations, inputs, checks and limits of the eight models that link the simulators.</p>
+      <p>Because the framework is still evolving, in both computing platform and methods, both documents are shared on request.</p>
+      <a class="btn" href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20documents">Request the documents by email</a>
+      <p class="note">Contact the author, Feng Liu: <a href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20documents">fengliu123@gmail.com</a></p></div>
     <div class="panel"><h4>Status, December 2026</h4>
       <ul class="tight muted"><li><b>Done:</b> four simulators running together on a local system, 12 published results compared, serving runs of Qwen3-235B, reliability analysis, network time in the analytical models.</li>
       <li><b>Next: from simulation to the data center.</b> As HBF parts become available, calibrate the framework against real hardware and scale it to data-center systems. Cover mainstream models and the workloads that matter most: inference serving, reasoning models with long contexts and long outputs, and the read-mostly parts of training, such as frozen weights for fine-tuning, reinforcement-learning rollouts and checkpoints. The aim is to help develop, specify and validate HBF alongside HBM in LLM system architecture. Near-term steps: GPU runs, including the real-GPU HBF simulator; a cooling and energy-per-bit sweep; recorded expert routes; multi-node network simulation.</li>
