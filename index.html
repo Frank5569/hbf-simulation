@@ -177,14 +177,14 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
     <div class="eyebrow" style="margin-bottom:10px">Full fine-tuning of Kimi K2: GPU-seconds per step, with network time (lower is better)</div>
     <div class="bars" id="netbars"></div>
     <div class="legend"><span><i style="background:var(--base)"></i>No HBF</span><span><i style="background:var(--accent)"></i>With HBF</span></div>
-    <p class="note">Each system at its fewest GPUs, 2<sup>20</sup> tokens per step, network overlapped with compute; 900 GB/s per GPU inside a server, 100 GB/s between servers. Without network time, eight HBM stacks needed 266 GPU-seconds, the same as host DRAM. Six HBM and two HBF stacks are held back by flash write speed. LoRA and generation with HBF fit in one server and add almost no network time.</p>
+    <p class="note">Each system at its fewest GPUs, 2<sup>20</sup> tokens per step, network overlapped with compute; 900 GB/s per GPU inside a server, 100 GB/s between servers. Without network time, eight HBM stacks needed 266 GPU-seconds, the same as host DRAM. Six HBM and two HBF stacks are held back by flash write bandwidth. LoRA and generation with HBF fit in one server and add almost no network time.</p>
   </div>
 
-  <h3>Write speed sets the cost of full fine-tuning with HBF</h3>
+  <h3>Write bandwidth sets the cost of full fine-tuning with HBF</h3>
   <p class="muted" style="max-width:70ch">Every step of full fine-tuning rewrites 14 bytes per parameter: Adam's two moments and a 32-bit master copy (12 bytes) plus the 16-bit weights (2 bytes), about 14 TB for a 1T model. The time to write it, summed over all GPUs, does not depend on how many GPUs share it. That is why four HBM and four HBF stacks on 19 GPUs and eight HBM and four HBF stacks on 9 GPUs cost almost the same.</p>
   <div class="grid3">
     <div class="panel"><div class="kv">257 GPU-s</div><h4>Write cost per step</h4><p>Four HBF stacks per GPU, each writing 14 GB/s, whatever the GPU count. Compute alone costs 266.</p></div>
-    <div class="panel"><div class="kv">319 → 266</div><h4>Twice the write speed</h4><p>The 9-GPU system reaches the compute floor. The 19-GPU system stays at 316: across three servers, the network limits it next.</p></div>
+    <div class="panel"><div class="kv">319 → 266</div><h4>Twice the write bandwidth</h4><p>The 9-GPU system reaches the compute floor. The 19-GPU system stays at 316: across three servers, the network limits it next.</p></div>
     <div class="panel"><div class="kv">17 W</div><h4>Heat of writing</h4><p>At HBFSim's 150 pJ per bit programmed, 14 GB/s already uses nearly all of a stack's 18 W budget. Faster writes need better cooling.</p></div>
   </div>
 </div></section>
