@@ -172,7 +172,7 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
   </div>
 
   <h3>Network time favours fewer GPUs</h3>
-  <p class="muted" style="max-width:70ch">When a model is split over many GPUs, every layer sends tokens to the GPUs that hold their experts. A latency-and-bandwidth network model, checked against Calculon's, adds this traffic. For full fine-tuning of a 1T model, eight HBM stacks need 71 GPUs across nine servers, and the exchanges take 6.9 s per step against 3.7 s of compute.</p>
+  <p class="muted" style="max-width:70ch">When a model is split over many GPUs, every layer sends tokens to the GPUs that hold their experts. A latency-and-bandwidth network model adds this traffic. ASTRA-sim, the standard simulator for multi-node AI training networks, confirms it within 1 to 8% with congestion modelled. For full fine-tuning of a 1T model, eight HBM stacks need 71 GPUs across nine servers, and the exchanges take 6.9 s per step against 3.7 s of compute.</p>
   <div class="panel">
     <div class="eyebrow" style="margin-bottom:10px">Full fine-tuning of Kimi K2: GPU-seconds per step, with network time (lower is better)</div>
     <div class="bars" id="netbars"></div>
@@ -281,8 +281,8 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
       <a class="btn" href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20documents">Request the documents by email</a>
       <p class="note">Contact the author, Feng Liu: <a href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20documents">fengliu123@gmail.com</a></p></div>
     <div class="panel"><h4>Status, December 2026</h4>
-      <ul class="tight muted"><li><b>Done:</b> four simulators running together on a local system, 12 published results compared, serving runs of Qwen3-235B, reliability analysis, network time in the analytical models.</li>
-      <li><b>Next: from simulation to the data center.</b> As HBF parts become available, calibrate the framework against real hardware and scale it to data-center systems. Cover mainstream models and the workloads that matter most: inference serving, reasoning models with long contexts and long outputs, and the read-mostly parts of training, such as frozen weights for fine-tuning, reinforcement-learning rollouts and checkpoints. The aim is to help develop, specify and validate HBF alongside HBM in LLM system architecture. Near-term steps: GPU runs, including the real-GPU HBF simulator; a cooling and energy-per-bit sweep; recorded expert routes; multi-node network simulation.</li>
+      <ul class="tight muted"><li><b>Done:</b> four simulators running together on a local system, 12 published results compared, serving runs of Qwen3-235B, reliability analysis, network time in the analytical models, checked against ASTRA-sim.</li>
+      <li><b>Next: from simulation to the data center.</b> As HBF parts become available, calibrate the framework against real hardware and scale it to data-center systems. Cover mainstream models and the workloads that matter most: inference serving, reasoning models with long contexts and long outputs, and the read-mostly parts of training, such as frozen weights for fine-tuning, reinforcement-learning rollouts and checkpoints. The aim is to help develop, specify and validate HBF alongside HBM in LLM system architecture. Near-term steps: GPU runs, including the real-GPU HBF simulator; a cooling and energy-per-bit sweep; recorded expert routes; congestion across servers with ASTRA-sim's packet-level backend.</li>
       <li><b>Updates:</b> this site is updated as new results arrive.</li></ul></div>
   </div>
 </div></section>
