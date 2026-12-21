@@ -124,7 +124,7 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
 <header class="hero" id="top"><div class="wrap">
   <div class="eyebrow">Open simulation framework · Demo</div>
   <h1>High Bandwidth Flash in LLM System Architecture</h1>
-  <p class="lead">Four open-source simulators and a set of analytical models, joined into one system simulation. It runs from flash planes to GPU clusters and checks its results against published work. It answers the questions an architect faces before HBF hardware exists: how fast, how many GPUs, at what cost, and how reliable.</p>
+  <p class="lead">The framework joins 4 open-source simulators and a set of analytical models into a single system simulation. It runs from flash planes to GPU clusters and checks its results against published work. It answers the questions an architect faces before HBF hardware exists: how fast, how many GPUs, at what cost, and how reliable.</p>
   <div class="links"><a href="#architecture">Explore the simulations ↓</a><a href="#paper">Request the white paper</a><a href="https://www.opencompute.org/documents/ocp-hbf-architecture-specification-v0-7-0-final-pdf/" target="_blank" rel="noopener">OCP HBF specification ↗</a><a href="https://frank5569.github.io/">Technical portfolio ↗</a></div>
   <div class="stats">
     <div class="stat"><b>4 + 1</b><span>open-source simulators plus analytical models</span></div>
@@ -156,7 +156,7 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
   </div>
 
   <h3>Under load, capacity starts to count</h3>
-  <p class="muted" style="max-width:70ch">ServeLoop with HBFSim serving Qwen3-235B on one accelerator, with 128 requests of 4,096 tokens and 32 GiB per HBM stack. Eight HBM stacks hold the weights and only about 30 requests, so the rest wait. With the weights in HBF, all 128 fit.</p>
+  <p class="muted" style="max-width:70ch">ServeLoop with HBFSim serving Qwen3-235B on 1 accelerator, with 128 requests of 4,096 tokens and 32 GiB per HBM stack. With 8 HBM stacks, the weights leave room for only about 30 requests, so the rest wait. With the weights in HBF, all 128 fit.</p>
   <div class="panel">
     <div class="eyebrow" style="margin-bottom:10px">Decode speed, tokens per second, all requests</div>
     <div class="bars" id="bars"></div>
@@ -166,28 +166,28 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
 
   <h3>From workload to requirements</h3>
   <div class="grid3">
-    <div class="panel"><div class="kv">1.08 TB/s</div><h4>Read bandwidth per stack</h4><p>Needed for four HBM + four HBF stacks to match eight HBM stacks at heavy load.</p></div>
+    <div class="panel"><div class="kv">1.08 TB/s</div><h4>Read bandwidth per stack</h4><p>Needed for 4 HBM + 4 HBF stacks to match 8 HBM stacks at heavy load.</p></div>
     <div class="panel"><div class="kv">≤ 0.56 °C/W</div><h4>Cooling at 8 pJ/bit</h4><p>Or about 2.1 pJ/bit at the default 2 °C/W. Default cooling holds a stack to 0.28 TB/s.</p></div>
-    <div class="panel"><div class="kv">5 → 1 GPU</div><h4>Entry size for a 1T model</h4><p>HBF cuts the minimum for LoRA fine-tuning of Kimi K2 from five GPUs to one. Host DRAM does the same; cost decides.</p></div>
+    <div class="panel"><div class="kv">5 → 1 GPU</div><h4>Entry size for a 1T model</h4><p>HBF cuts the minimum for LoRA fine-tuning of Kimi K2 from 5 GPUs to 1. Host DRAM does the same; cost decides.</p></div>
   </div>
 
   <h3>Network time favours fewer GPUs</h3>
-  <p class="muted" style="max-width:70ch">When a model is split over many GPUs, every layer sends tokens to the GPUs that hold their experts. A latency-and-bandwidth network model adds this traffic. ASTRA-sim, the standard simulator for multi-node AI training networks, confirms it within 1 to 8% with congestion modelled. For full fine-tuning of a 1T model, eight HBM stacks need 71 GPUs across nine servers, and the exchanges take 6.9 s per step against 3.7 s of compute.</p>
+  <p class="muted" style="max-width:70ch">When a model is split over many GPUs, every layer sends tokens to the GPUs that hold their experts. A latency-and-bandwidth network model adds this traffic. ASTRA-sim, the standard simulator for multi-node AI training networks, confirms it within 1 to 8% with congestion modelled. For full fine-tuning of a 1T model, 8 HBM stacks need 71 GPUs across 9 servers, and the exchanges take 6.9 s per step against 3.7 s of compute.</p>
   <div class="panel">
     <div class="eyebrow" style="margin-bottom:10px">Full fine-tuning of Kimi K2: GPU-seconds per step, with network time (lower is better)</div>
     <div class="bars" id="netbars"></div>
     <div class="legend"><span><i style="background:var(--base)"></i>No HBF</span><span><i style="background:var(--accent)"></i>With HBF</span></div>
-    <p class="note">Each system at its fewest GPUs, 2<sup>20</sup> tokens per step, network overlapped with compute; 900 GB/s per GPU inside a server, 100 GB/s between servers. Without network time, eight HBM stacks needed 266 GPU-seconds, the same as host DRAM. Six HBM and two HBF stacks are held back by flash write bandwidth. LoRA and generation with HBF fit in one server and add almost no network time.</p>
+    <p class="note">Each system at its fewest GPUs, 2<sup>20</sup> tokens per step, network overlapped with compute; 900 GB/s per GPU inside a server, 100 GB/s between servers. Without network time, 8 HBM stacks needed 266 GPU-seconds, the same as host DRAM. The 6 HBM + 2 HBF system is held back by flash write bandwidth. LoRA and generation with HBF fit in 1 server and add almost no network time.</p>
   </div>
 
   <h3>Write bandwidth sets the cost of full fine-tuning with HBF</h3>
-  <p class="muted" style="max-width:70ch">Every step of full fine-tuning rewrites 14 bytes per parameter: Adam's two moments and a 32-bit master copy (12 bytes) plus the 16-bit weights (2 bytes), about 14 TB for a 1T model. The time to write it, summed over all GPUs, does not depend on how many GPUs share it. That is why four HBM and four HBF stacks on 19 GPUs and eight HBM and four HBF stacks on 9 GPUs cost almost the same.</p>
+  <p class="muted" style="max-width:70ch">Every step of full fine-tuning rewrites 14 bytes per parameter: Adam's 2 moments and a 32-bit master copy (12 bytes) plus the 16-bit weights (2 bytes), about 14 TB for a 1T model. The time to write it, summed over all GPUs, does not depend on how many GPUs share it. That is why 4 HBM + 4 HBF stacks on 19 GPUs and 8 HBM + 4 HBF stacks on 9 GPUs cost almost the same.</p>
   <div class="grid3">
-    <div class="panel"><div class="kv">257 GPU-s</div><h4>Write cost per step</h4><p>Four HBF stacks per GPU, each writing 14 GB/s, whatever the GPU count. Compute alone costs 266.</p></div>
-    <div class="panel"><div class="kv">319 → 266</div><h4>Twice the write bandwidth</h4><p>The 9-GPU system reaches the compute floor. The 19-GPU system stays at 316: across three servers, the network limits it next.</p></div>
+    <div class="panel"><div class="kv">257 GPU-s</div><h4>Write cost per step</h4><p>With 4 HBF stacks per GPU, each writing 14 GB/s, whatever the GPU count. Compute alone costs 266.</p></div>
+    <div class="panel"><div class="kv">319 → 266</div><h4>2× the write bandwidth</h4><p>The 9-GPU system reaches the compute floor. The 19-GPU system stays at 316: across 3 servers, the network limits it next.</p></div>
     <div class="panel"><div class="kv">17 W</div><h4>Heat of writing</h4><p>At HBFSim's 150 pJ per bit programmed, 14 GB/s already uses nearly all of a stack's 18 W budget. Faster writes need better cooling.</p></div>
   </div>
-  <p class="note" style="margin-top:12px">Writing costs about 19 times the energy of reading, so default cooling (2 °C/W) sustains at most 15 GB/s of writes per stack. Twice the write bandwidth needs about 1.13 °C/W. The GPU-count model checks heat for reads only, so the faster-write results above assume that cooling.</p>
+  <p class="note" style="margin-top:12px">Writing costs about 19 times the energy of reading, so default cooling (2 °C/W) sustains at most 15 GB/s of writes per stack. 2× the write bandwidth needs about 1.13 °C/W. The GPU-count model checks heat for reads only, so the faster-write results above assume that cooling.</p>
 </div></section>
 
 <!-- 2. HBF -->
@@ -195,7 +195,7 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
   <div class="sec-head"><div class="eyebrow">Simulation 2</div><h2><span class="num">02</span>HBF: what sets its speed</h2>
   <p>The flash array sets HBF speed first, and cooling second. A faster interface changes nothing at the default settings.</p></div>
   <div class="grid2">
-    <figure><img src="figs/fig_sensitivity.png" alt="Bar chart: increase in time per output token when one HBF parameter changes, published range against this work. Read time and plane count matter; interface grade does not." loading="lazy"><figcaption>Llama 3.1 70B on two HBM and six HBF stacks: our results reproduce the published sensitivity within about 10%. At 4 µs, a stack's 256 planes deliver about 0.26 TB/s, one sixth of the interface rate.</figcaption></figure>
+    <figure><img src="figs/fig_sensitivity.png" alt="Bar chart: increase in time per output token when one HBF parameter changes, published range against this work. Read time and plane count matter; interface grade does not." loading="lazy"><figcaption>Llama 3.1 70B on 2 HBM and 6 HBF stacks: our results reproduce the published sensitivity within about 10%. At 4 µs, a stack's 256 planes deliver about 0.26 TB/s, 1/6 of the interface rate.</figcaption></figure>
     <div class="panel calc">
       <h4>Cooling calculator</h4><p>Sustained read bandwidth per stack before HBF slows down, with 45 °C coolant and an 85 °C limit.</p>
       <label for="pj">Read energy <span class="val" id="pjv"></span></label><input id="pj" type="range" min="1" max="10" step="0.5" value="8">
@@ -207,7 +207,7 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
   </div>
   <h3>Which training data can live in HBF?</h3>
   <div class="grid2">
-    <figure><img src="figs/fig_endurance.png" alt="Dot chart: erase cycles needed for five years. Activations need 124,000 to 4.5 million; checkpoints every 30 minutes need 457." loading="lazy"><figcaption>Calculon step times and HBFSim write amplification, four 512 GiB stacks per GPU. Dashed: two reference ratings.</figcaption></figure>
+    <figure><img src="figs/fig_endurance.png" alt="Dot chart: erase cycles needed for five years. Activations need 124,000 to 4.5 million; checkpoints every 30 minutes need 457." loading="lazy"><figcaption>Calculon step times and HBFSim write amplification, 4 × 512 GiB stacks per GPU. Dashed: 2 reference ratings.</figcaption></figure>
     <div class="panel"><h4>Read often, write rarely</h4>
       <ul class="tight muted"><li>Frozen weights and checkpoints fit within flash endurance.</li><li>Training activations are rewritten for every microbatch and exceed 100,000 erase cycles, even with full recomputation.</li><li>Optimizer state and trained weights are borderline.</li><li>Full fine-tuning writes 14 bytes per parameter every step, which limits HBF life.</li></ul></div>
   </div>
@@ -221,8 +221,8 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
     <tr><th>Concern</th><th><a href="https://www.opencompute.org/documents/ocp-hbf-architecture-specification-v0-7-0-final-pdf/" target="_blank" rel="noopener">HBF specification (OCP v0.7.0)</a></th><th>What the framework shows</th></tr>
     <tr><td><b>Flash wear</b></td><td>Life of 10 years, or until the product's cycle limit</td><td>Frozen weights and checkpoints fit; activations need over 100,000 cycles</td></tr>
     <tr><td><b>Heat</b></td><td>0 to 105 °C inside the stack; slows when hot</td><td>Default cooling holds reads to 0.28 TB/s per stack</td></tr>
-    <tr><td><b>Read errors</b></td><td>One uncorrectable error per 10<sup>16</sup> bits</td><td>At 1.08 TB/s, about one every 19 minutes per stack: HBF needs far stronger protection than an SSD</td></tr>
-    <tr><td><b>Stack failure</b></td><td>20 million hours between failures (0.04% a year)</td><td>Four stacks add about 1% to the interruptions of a GPU</td></tr>
+    <tr><td><b>Read errors</b></td><td>1 uncorrectable error per 10<sup>16</sup> bits</td><td>At 1.08 TB/s, about 1 every 19 minutes per stack: HBF needs far stronger protection than an SSD</td></tr>
+    <tr><td><b>Stack failure</b></td><td>20 million hours between failures (0.04% a year)</td><td>4 stacks add about 1% to the interruptions of a GPU</td></tr>
     <tr><td><b>Retention, read disturb</b></td><td>24 hours at 85 °C with power on; the host refreshes</td><td>Not modelled yet</td></tr>
   </table></div>
   <h3>Fewer GPUs, fewer interruptions</h3>
@@ -235,21 +235,21 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
       <p class="note">Same rate for every GPU. A smaller system also takes longer per job, so interruptions per job may not fall.</p>
     </div>
     <div class="panel"><h4>What this means for the architecture</h4>
-      <ul class="tight muted"><li><b>Fewer GPUs run longer without interruption</b>, with HBF or host DRAM alike.</li><li><b>HBF makes frequent checkpoints affordable</b>: one every 30 minutes uses about 460 erase cycles in five years. A second copy must stay outside the package.</li><li><b>Serving recovers easily</b>: weights reload from storage, and the KV cache can be rebuilt from the prompts.</li><li><b>Read errors are the main HBF risk</b>: a wrong weight changes the output silently.</li></ul></div>
+      <ul class="tight muted"><li><b>Fewer GPUs run longer without interruption</b>, with HBF or host DRAM alike.</li><li><b>HBF makes frequent checkpoints affordable</b>: 1 every 30 minutes uses about 460 erase cycles in 5 years. A second copy must stay outside the package.</li><li><b>Serving recovers easily</b>: weights reload from storage, and the KV cache can be rebuilt from the prompts.</li><li><b>Read errors are the main HBF risk</b>: a wrong weight changes the output silently.</li></ul></div>
   </div>
 </div></section>
 
 <!-- 4. MODELS -->
 <section id="models"><div class="wrap">
   <div class="sec-head"><div class="eyebrow">Simulation 4</div><h2><span class="num">04</span>Different LLM models</h2>
-  <p>Nine public models: four dense models with published training times, and five recent open models for serving and fine-tuning, three of them mixture-of-experts (MoE).</p></div>
+  <p>The studies use 9 public models: 4 dense models with published training times, and 5 recent open models for serving and fine-tuning, 3 of them mixture-of-experts (MoE).</p></div>
   <div class="tbl"><table id="mt">
     <tr><th>Model</th><th>Type</th><th class="n">Parameters (per token)</th><th class="n">Layers</th><th>Attention heads</th><th class="n">Experts (used)</th><th class="n">Weights at 8 bits</th><th class="n">KV per token</th><th>Studied for</th></tr>
   </table></div>
   <p class="note">Calculated from the published configurations; totals agree with the published parameter counts. KV cache at 16 bits.</p>
   <div class="grid3" style="margin-top:20px">
     <div class="panel"><div class="kv">97–99%</div><h4>of MoE parameters are experts</h4><p>In Qwen3-235B and Kimi K2: the natural content for HBF, because serving only reads them.</p></div>
-    <div class="panel"><div class="kv">9% → 92%</div><h4>Few experts per token, many per step</h4><p>Qwen3-235B uses 9% of its weights for one token, but a step serving 128 requests reads 92%.</p></div>
+    <div class="panel"><div class="kv">9% → 92%</div><h4>Few experts per token, many per step</h4><p>Qwen3-235B uses 9% of its weights for 1 token, but a step serving 128 requests reads 92%.</p></div>
     <div class="panel"><div class="kv">5×</div><h4>KV cache follows attention design</h4><p>Kimi K2 has 15 times the parameters of Llama 3.1 70B but about a fifth of the KV cache per token.</p></div>
   </div>
   <h3>Where a simple assumption fails</h3>
@@ -276,12 +276,12 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
   <div class="sec-head"><div class="eyebrow">Document</div><h2><span class="num">06</span>White paper and project status</h2></div>
   <div class="grid2">
     <div class="panel"><h4>An Open Simulation Framework for High Bandwidth Flash in LLM System Architecture</h4>
-      <p>The white paper gives the methods, assumptions and full results behind this site: the subsystems, the nine LLM models, the reproduced results, the sample studies, reliability, and a step-by-step guide to running the framework on a local system. A companion document, <i>Analytical Models of the HBF Simulation Framework</i>, gives the equations, inputs, checks and limits of the eight analytical models that link the simulators: model size, serving step, GPU count, network, flash wear, cost and energy, heat, and reliability.</p>
+      <p>The white paper gives the methods, assumptions and full results behind this site: the subsystems, the 9 LLM models, the reproduced results, the sample studies, reliability, and a step-by-step guide to running the framework on a local system. A companion document, <i>Analytical Models of the HBF Simulation Framework</i>, gives the equations, inputs, checks and limits of the 8 analytical models that link the simulators: model size, serving step, GPU count, network, flash wear, cost and energy, heat, and reliability.</p>
       <p>Because the framework is still evolving, in both computing platform and methods, both documents are shared on request.</p>
       <a class="btn" href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20documents">Request the documents by email</a>
       <p class="note">Contact the author, Feng Liu: <a href="mailto:fengliu123@gmail.com?subject=Request%3A%20HBF%20Simulation%20Framework%20documents">fengliu123@gmail.com</a></p></div>
     <div class="panel"><h4>Status, December 2026</h4>
-      <ul class="tight muted"><li><b>Done:</b> four simulators running together on a local system, 12 published results compared, serving runs of Qwen3-235B, reliability analysis, network time in the analytical models, checked against ASTRA-sim.</li>
+      <ul class="tight muted"><li><b>Done:</b> 4 simulators running together on a local system, 12 published results compared, serving runs of Qwen3-235B, reliability analysis, network time in the analytical models, checked against ASTRA-sim.</li>
       <li><b>Next: from simulation to the data center.</b> As HBF parts become available, calibrate the framework against real hardware and scale it to data-center systems. Cover mainstream models and the workloads that matter most: inference serving, reasoning models with long contexts and long outputs, and the read-mostly parts of training, such as frozen weights for fine-tuning, reinforcement-learning rollouts and checkpoints. The aim is to help develop, specify and validate HBF alongside HBM in LLM system architecture. Near-term steps: GPU runs, including the real-GPU HBF simulator; a cooling and energy-per-bit sweep; recorded expert routes; congestion across servers with ASTRA-sim's packet-level backend.</li>
       <li><b>Updates:</b> this site is updated as new results arrive.</li></ul></div>
   </div>
@@ -299,7 +299,7 @@ const pj=document.getElementById('pj'),rt=document.getElementById('rt');
 function cool(){const e=+pj.value,r=+rt.value,w=Math.max(0,40/r-2),bw=w/(e*8e-12)/1e12;
  document.getElementById('pjv').textContent=e+' pJ/bit';document.getElementById('rtv').textContent=r.toFixed(2)+' °C/W';
  document.getElementById('bw').textContent=bw.toFixed(2);document.getElementById('hw').textContent=w.toFixed(0);
- const v=document.getElementById('vd');if(bw>=1.08){v.className='verdict ok';v.textContent='Enough to match eight HBM stacks at heavy load (needs 1.08 TB/s).'}else{v.className='verdict no';v.textContent='Below the 1.08 TB/s needed to match eight HBM stacks.'}}
+ const v=document.getElementById('vd');if(bw>=1.08){v.className='verdict ok';v.textContent='Enough to match 8 HBM stacks at heavy load (needs 1.08 TB/s).'}else{v.className='verdict no';v.textContent='Below the 1.08 TB/s needed to match 8 HBM stacks.'}}
 pj.oninput=rt.oninput=cool;cool();
 const RATE=419/16384/54,cfg=document.getElementById('cfg');
 function intr(){const g=+cfg.value;document.getElementById('days').textContent=Math.round(1/(RATE*g));document.getElementById('gain').textContent=(71/g).toFixed(1)+'×'}
@@ -307,7 +307,7 @@ cfg.onchange=intr;intr();
 const M=[['Megatron 22B','Dense','22B','48','64, full','—','22 GB','—','Training time'],['GPT-3 175B','Dense','175B','96','96, full','—','175 GB','—','Training time, flash wear'],['Turing 530B','Dense','530B','105','128, full','—','530 GB','—','Training time'],['Megatron 1T','Dense','1,008B','128','160, full','—','1,008 GB','—','Training time, flash wear'],['Llama 3.1 8B','Dense','8B','32','32, grouped (8)','—','8 GB','131 KB','Serving example'],['Llama 3.1 70B','Dense','71B','80','64, grouped (8)','—','71 GB','328 KB','HBF speed limits, lifetime'],['Qwen3-30B-A3B','MoE','31B (3B)','48','32, grouped (4)','128 (8)','31 GB','98 KB','Expert reuse, KV capacity'],['Qwen3-235B-A22B','MoE','235B (22B)','94','64, grouped (4)','128 (8)','235 GB','193 KB','Serving, lifetime'],['Kimi K2','MoE','1,026B (32B)','61','64, latent','384 (8)','1,026 GB','70 KB','GPU count, speed, cost, reliability']];
 document.getElementById('mt').insertAdjacentHTML('beforeend',M.map(r=>'<tr>'+r.map((c,i)=>`<td${[2,3,5,6,7].includes(i)?' class="n"':''}>${i?c:'<b>'+c+'</b>'}</td>`).join('')+'</tr>').join(''));
 const T={R:'<span class="badge b-rep">Repeat</span>',S:'<span class="badge b-sim">Simulation</span>',C:'<span class="badge b-rec">Recalculation</span>'};
-const V=[['HBFSim quick start, five placements','e.g. 2.821 GB/s streaming','Identical','R'],['ServeLoop example, output rate','935.4 tokens/s','935.5 tokens/s','R'],['ServeLoop example, time to first token','43.44 ms','43.39 ms','R'],['HBFSim wear-leveling recipe, write amplification','1.005 and 1.137','1.006 and 1.124','R'],['SlugLab flash timing, four cases, 50th and 99th percentile','e.g. 653,430 ns','Identical','R'],['Calculon against Megatron, eight training runs','1.1 to 94.4 s','3.7% mean error, 8.9% worst','S'],['HBFSim paper, Fig. 9: response to flash parameters','Range per parameter','Within 10% of the range edges','C'],['HBFSim paper, Fig. 4: 157 GiB per step from host DRAM and SSD','3.2 s and 26.0 s','3.1 s and 25.5 s','C'],['HBFSim paper, Table 2: KV cache read per step','30.1 to 70.9 GiB','Within 1%','C'],['HBFSim paper, Table 3: HBF lifetime, 8 of 24 entries','23.7 to 141.4 months','Within 0.1 month','C'],['HBFSim paper: Qwen3-235B weights read per step','197.9 GiB','192.8 GiB','C'],['SlugLab paper, Fig. 5: KV capacity in HBM','1.72M and 0.54M tokens','1.72M and 0.54M','C']];
+const V=[['HBFSim quick start, 5 placements','e.g. 2.821 GB/s streaming','Identical','R'],['ServeLoop example, output rate','935.4 tokens/s','935.5 tokens/s','R'],['ServeLoop example, time to first token','43.44 ms','43.39 ms','R'],['HBFSim wear-leveling recipe, write amplification','1.005 and 1.137','1.006 and 1.124','R'],['SlugLab flash timing, 4 cases, 50th and 99th percentile','e.g. 653,430 ns','Identical','R'],['Calculon against Megatron, 8 training runs','1.1 to 94.4 s','3.7% mean error, 8.9% worst','S'],['HBFSim paper, Fig. 9: response to flash parameters','Range per parameter','Within 10% of the range edges','C'],['HBFSim paper, Fig. 4: 157 GiB per step from host DRAM and SSD','3.2 s and 26.0 s','3.1 s and 25.5 s','C'],['HBFSim paper, Table 2: KV cache read per step','30.1 to 70.9 GiB','Within 1%','C'],['HBFSim paper, Table 3: HBF lifetime, 8 of 24 entries','23.7 to 141.4 months','Within 0.1 month','C'],['HBFSim paper: Qwen3-235B weights read per step','197.9 GiB','192.8 GiB','C'],['SlugLab paper, Fig. 5: KV capacity in HBM','1.72M and 0.54M tokens','1.72M and 0.54M','C']];
 document.getElementById('vt').insertAdjacentHTML('beforeend',V.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${T[r[3]]}</td></tr>`).join(''));
 </script>
 </body>
