@@ -187,6 +187,7 @@ footer{padding-block:36px;color:var(--muted);font-size:.85rem}
     <div class="panel"><div class="kv">319 → 266</div><h4>Twice the write bandwidth</h4><p>The 9-GPU system reaches the compute floor. The 19-GPU system stays at 316: across three servers, the network limits it next.</p></div>
     <div class="panel"><div class="kv">17 W</div><h4>Heat of writing</h4><p>At HBFSim's 150 pJ per bit programmed, 14 GB/s already uses nearly all of a stack's 18 W budget. Faster writes need better cooling.</p></div>
   </div>
+  <p class="note" style="margin-top:12px">Writing costs about 19 times the energy of reading, so default cooling (2 °C/W) sustains at most 15 GB/s of writes per stack. Twice the write bandwidth needs about 1.13 °C/W. The GPU-count model checks heat for reads only, so the faster-write results above assume that cooling.</p>
 </div></section>
 
 <!-- 2. HBF -->
